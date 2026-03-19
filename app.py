@@ -4,6 +4,7 @@ import pandas as pd
 import yfinance as yf
 import streamlit as st
 import matplotlib.pyplot as plt
+import plotly.graph_objects as go
 from datetime import date
 
 from sklearn.linear_model import LinearRegression
@@ -183,13 +184,13 @@ if data.empty:
 data = data.reset_index()
 data = flatten_columns(data)
 
-required_cols = ["Date", "Close", "Volume"]
+required_cols = ["Date", "Open", "High", "Low", "Close", "Volume"]
 for col in required_cols:
     if col not in data.columns:
         st.error(f"Required column '{col}' not found in downloaded data.")
         st.stop()
 
-data = data[["Date", "Close", "Volume"]].dropna().copy()
+data = data[["Date", "Open", "High", "Low", "Close", "Volume"]].dropna().copy()
 
 if len(data) < 30:
     st.error("Not enough data to analyze this stock.")
@@ -220,6 +221,32 @@ m4.metric("Volatility", f"{volatility:.2f}%")
 
 st.subheader("Recent Stock Data")
 st.dataframe(data.tail(15), use_container_width=True)
+
+
+# ---------------- CANDLESTICK CHART ----------------
+st.subheader("Candlestick Chart")
+
+candlestick_fig = go.Figure(
+    data=[
+        go.Candlestick(
+            x=data["Date"],
+            open=data["Open"],
+            high=data["High"],
+            low=data["Low"],
+            close=data["Close"],
+            name="OHLC"
+        )
+    ]
+)
+
+candlestick_fig.update_layout(
+    xaxis_title="Date",
+    yaxis_title="Price",
+    xaxis_rangeslider_visible=False,
+    height=600
+)
+
+st.plotly_chart(candlestick_fig, use_container_width=True)
 
 
 # ---------------- CHARTS ----------------
